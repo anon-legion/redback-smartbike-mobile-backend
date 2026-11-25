@@ -1,0 +1,5 @@
+# Mass reformat commits, skipped by `git blame` (GitHub applies this automatically).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: apply ruff format and lint fixes
+a3a493709bc3684b9786b935713a83fd2698421a
