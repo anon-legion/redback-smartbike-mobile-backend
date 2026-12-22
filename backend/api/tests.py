@@ -1,5 +1,3 @@
-from unittest import expectedFailure
-
 from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
@@ -52,20 +50,32 @@ class RegisterTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(User.objects.count(), 1)
 
-    # Gap: serializer has no unique-email check (Postman expected 409).
-    @expectedFailure
     def test_register_duplicate_email_case_insensitive(self):
         self.client.post(self.url, self.payload)
         response = self.client.post(
             self.url, {**self.payload, "username": "test2", "email": "TEST@test.com"}
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("email", response.data)
+        self.assertEqual(User.objects.count(), 1)
 
-    # Gap: serializer bypasses AUTH_PASSWORD_VALIDATORS.
-    @expectedFailure
+    def test_register_normalises_email(self):
+        response = self.client.post(
+            self.url, {**self.payload, "email": "Test@Test.COM"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data["email"], "test@test.com")
+
     def test_register_weak_password(self):
-        response = self.client.post(self.url, {**self.payload, "password": "1"})
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        # one password per configured validator
+        for password in ("Ab1!", "password", "84729163052", "test.com1"):
+            with self.subTest(password=password):
+                response = self.client.post(
+                    self.url, {**self.payload, "password": password}
+                )
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn("password", response.data)
+                self.assertEqual(User.objects.count(), 0)
 
 
 class TokenTests(APITestCase):
