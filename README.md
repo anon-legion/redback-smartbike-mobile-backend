@@ -8,7 +8,7 @@ Python version and creates `.venv` from `mise.toml`.
 
 ```bash
 mise trust && mise install   # Python + .venv
-mise run install             # pip install -r requirements-dev.txt
+mise run install             # uv pip install -r requirements-dev.txt
 cp backend/.env.example backend/.env   # then set SECRET_KEY (generate command is in the file)
 cd backend
 python manage.py migrate
